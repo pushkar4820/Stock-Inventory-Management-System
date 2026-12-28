@@ -2,22 +2,37 @@
 
 require 'config.php';
 
-$condition = "";
-
 $conn = connection();
-// echo $_POST['name']; die;
-// if(isset($_POST['name']) && $_POST['name']!=""){
-// 	$condition.=" and p.pro_name like '".$_POST['name']."%'";
-// }
-if(isset($_POST['cat']) && $_POST['cat']!=""){
-	$condition.=" and p.pro_grpid = '".$_POST['cat']."'";
+
+$categoryIds = isset($_POST['cat']) ? $_POST['cat'] : array();
+if (!is_array($categoryIds)) {
+	$categoryIds = $categoryIds === '' ? array() : array($categoryIds);
 }
-if(isset($_POST['firm']) && $_POST['firm']!=""){
-	$condition.=" and p.pro_firmid = '".$_POST['firm']."'";
+
+$conditions = array();
+$parameters = array();
+$categoryPlaceholders = array();
+foreach ($categoryIds as $categoryId) {
+	if (is_scalar($categoryId) && ctype_digit((string) $categoryId)) {
+		$placeholder = ':category' . count($categoryPlaceholders);
+		$categoryPlaceholders[] = $placeholder;
+		$parameters[$placeholder] = (int) $categoryId;
+	}
 }
+if (count($categoryPlaceholders) > 0) {
+	$conditions[] = 'p.pro_grpid IN (' . implode(', ', $categoryPlaceholders) . ')';
+}
+if (isset($_POST['firm']) && is_scalar($_POST['firm']) && $_POST['firm'] !== '') {
+	$conditions[] = 'p.pro_firmid = :firm';
+	$parameters[':firm'] = $_POST['firm'];
+}
+
+$where = count($conditions) > 0 ? ' AND ' . implode(' AND ', $conditions) : '';
 $sql = "SELECT * FROM product p inner join category c on c.cat_id=p.pro_grpid inner join type t on t.ty_id=p.pro_typeid inner join firm f on f.firm_id=p.pro_firmid
-     WHERE 0=0 $condition ORDER BY cat_name ASC";
-$data = $conn->query($sql);
+     WHERE 1=1 $where ORDER BY cat_name ASC";
+$statement = $conn->prepare($sql);
+$statement->execute($parameters);
+$data = $statement->fetchAll(PDO::FETCH_ASSOC);
 $conn=null;
 ?>
 

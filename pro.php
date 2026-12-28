@@ -119,9 +119,8 @@ $conn=null;
           <input type="text" value="" placeholder="Enter Name..." id="spro_name" onkeyup="srch_pro();" class="form-control input-xs">    
         </div> -->
         <div class="col-md-3">    
-          <label class="control-label panel-subtitle" style="color:white;font-size:20px;">Search by category</label>      
-          <select class="form-control input-xs chosen-select" id="spro_cat" onchange="srch_pro();">
-            <option value="">Select category</option>
+          <label class="control-label panel-subtitle" for="spro_cat" style="color:white;font-size:20px;">Search by category</label>
+          <select class="form-control input-xs" id="spro_cat" multiple="multiple" data-placeholder="Select one or more categories" onchange="srch_pro();">
             <?php foreach ($cat_dat1 as $row) { ?>
             <option value="<?php echo $row['cat_id']; ?>"><?php echo ucwords($row['cat_name']); ?></option>
             <?php } ?>
@@ -206,6 +205,11 @@ $conn=null;
 </div>
 
 <script>
+  $(function() {
+    $('#spro_cat').chosen({width: '100%'});
+  });
+</script>
+<script>
   function callPro(id)
   {
     var pro = id;
@@ -268,13 +272,12 @@ $conn=null;
   function srch_pro()
   {
       // var name = $('#spro_name').val();
-      var cat = $('#spro_cat').val();
+      var cat = $('#spro_cat').val() || [];
       var firm = $('#spro_firm').val();
-      // alert(name);
       $.ajax({
         type: "POST",
         url: 'srch_pro.php',
-        data: {name:name,cat:cat,firm:firm},
+        data: {cat:cat,firm:firm},
         success:function(msg) {
              // alert(msg);
              $('#srch_pro').html(msg);
