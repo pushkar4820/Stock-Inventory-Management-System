@@ -504,6 +504,7 @@ function prints()
 </script>
 <!-- CUSTOM BILLING -->
 <script src="assets/lib/jquery/jquery.min.js" type="text/javascript"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chosen/1.4.2/chosen.jquery.min.js" type="text/javascript"></script>
 <script src="assets/lib/perfect-scrollbar/js/perfect-scrollbar.jquery.min.js" type="text/javascript"></script>
 <script src="assets/js/main.js" type="text/javascript"></script>
 <script src="assets/js/jquery.js" type="text/javascript"></script>
